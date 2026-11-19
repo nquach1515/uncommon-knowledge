@@ -1,15 +1,15 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { ReactNode } from 'react';
 import { LIFE_EVERY, MAX_LIVES } from '../game/engine';
-import { Tier, TIER_LABEL, TIER_POINTS } from '../game/rarity';
+import { Tier, TIER_LABEL, TIER_POINTS, TIERS } from '../game/rarity';
 import { SeatView } from '../net/protocol';
 
-/** Each seat has its own colour (coral, sky, lime, violet); yours also gets a white ring. */
+/** A player's mark: their initial in a ring of their seat's ink. */
 export function Avatar({ seat, you, size, index }: { seat: Pick<SeatView, 'name' | 'online'>; you: boolean; size?: number; index: number }) {
   return (
-    <div className={`avatar p${index % 4} ${you ? 'you' : ''} ${seat.online ? '' : 'offline'}`} style={size ? ({ '--size': `${size}px` } as React.CSSProperties) : undefined}>
+    <span className={`mark s${index % 4} ${you ? 'you' : ''} ${seat.online ? '' : 'offline'}`} style={size ? ({ '--size': `${size}px` } as React.CSSProperties) : undefined}>
       {seat.name.slice(0, 1).toUpperCase()}
-    </div>
+    </span>
   );
 }
 
@@ -42,11 +42,11 @@ export function Modal({ open, onClose, children, wide }: { open: boolean; onClos
       {open && (
         <motion.div className="overlay" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}>
           <motion.div
-            className={`panel modal ${wide ? 'wide' : ''}`}
-            initial={{ y: 24, scale: 0.97 }}
-            animate={{ y: 0, scale: 1 }}
-            exit={{ y: 12, scale: 0.98 }}
-            transition={{ duration: 0.25, ease: [0.2, 0.8, 0.2, 1] }}
+            className={`sheet modal ${wide ? 'wide' : ''}`}
+            initial={{ y: 16, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: 8, opacity: 0 }}
+            transition={{ duration: 0.22, ease: [0.2, 0.8, 0.2, 1] }}
             onClick={(e) => e.stopPropagation()}
           >
             {children}
@@ -57,12 +57,13 @@ export function Modal({ open, onClose, children, wide }: { open: boolean; onClos
   );
 }
 
+/** A row of choices, the chosen one circled in ink. */
 export function Seg<T extends string | number>({ value, options, onChange, disabled }: { value: T; options: [T, string][]; onChange: (v: T) => void; disabled?: boolean }) {
   return (
-    <div className={`seg ${disabled ? 'off' : ''}`}>
+    <div className={`choose ${disabled ? 'off' : ''}`}>
       {options.map(([v, label]) => (
-        <button key={String(v)} className={v === value ? 'on' : ''} disabled={disabled} onClick={() => onChange(v)}>
-          {v === value && <motion.span layoutId={`pill-${options.map((o) => o[0]).join()}`} className="pill" transition={{ duration: 0.25 }} />}
+        <button key={String(v)} className={v === value ? 'on' : ''} disabled={disabled} onClick={() => onChange(v)} aria-pressed={v === value}>
+          {v === value && <motion.span layoutId={`ring-${options.map((o) => o[0]).join()}`} className="ring" transition={{ type: 'spring', stiffness: 500, damping: 36 }} />}
           <span>{label}</span>
         </button>
       ))}
@@ -70,31 +71,27 @@ export function Seg<T extends string | number>({ value, options, onChange, disab
   );
 }
 
-/** Lives are Oddie's feathers. */
+/** Lives are Oddie's feathers, drawn as quills. */
 export function Feathers({ lives, max = MAX_LIVES }: { lives: number; max?: number }) {
   return (
     <span className="feathers" aria-label={`${lives} ${lives === 1 ? 'life' : 'lives'}`}>
       {Array.from({ length: Math.max(lives, Math.min(max, 3)) }, (_, i) => (
-        <Feather key={i} on={i < lives} />
+        <svg key={i} viewBox="0 0 10 22" className={`quill ${i < lives ? 'on' : 'off'}`} aria-hidden>
+          <path d="M5 1 C9 5 9.5 12 5 18 C0.5 12 1 5 5 1 Z" />
+          <path d="M5 4 L5 21" className="shaft" />
+          <path d="M5 8 l2.4 -2 M5 11 l2.6 -2 M5 8 l-2.4 -2 M5 11 l-2.6 -2 M5 14 l2.2 -1.8 M5 14 l-2.2 -1.8" className="barbs" />
+        </svg>
       ))}
     </span>
   );
 }
 
-export function Feather({ on }: { on: boolean }) {
+/** A rubber stamp for a rarity tier. */
+export function Stamp({ tier, points, big }: { tier: Tier; points?: boolean; big?: boolean }) {
   return (
-    <svg viewBox="0 0 16 24" className={`feather ${on ? 'on' : 'off'}`} aria-hidden>
-      <path d="M8 1 C14 6 15 14 8 21 C1 14 2 6 8 1 Z" />
-      <path d="M8 4 L8 23" className="quill" />
-    </svg>
-  );
-}
-
-export function TierBadge({ tier, points }: { tier: Tier; points?: boolean }) {
-  return (
-    <span className={`tier-badge ${tier}`}>
+    <span className={`stamp ${tier} ${big ? 'big' : ''}`}>
       {TIER_LABEL[tier]}
-      {points && <b>+{TIER_POINTS[tier]}</b>}
+      {points && <b>{TIER_POINTS[tier]}</b>}
     </span>
   );
 }
@@ -102,42 +99,49 @@ export function TierBadge({ tier, points }: { tier: Tier; points?: boolean }) {
 export function Rules() {
   return (
     <div className="rules">
-      <h2 className="serif">How to play</h2>
+      <div className="eyebrow">Notes for the reader</div>
+      <h2>How to play</h2>
       <p>
-        Each round asks for one thing from a list, like <i>Name a US state</i>. Players take turns giving an answer nobody has said yet. The
-        less common your answer, the more it scores.
+        Each round names a subject, like <i>a US state</i>. Players take turns logging a sighting nobody has logged yet. The less common your
+        answer, the more it scores.
       </p>
       <h3>Rarity</h3>
-      <ul className="tier-list">
-        {(['common', 'uncommon', 'rare', 'legendary'] as Tier[]).map((t) => (
-          <li key={t}>
-            <TierBadge tier={t} />
-            <span>
-              {
+      <table className="rarity-table">
+        <tbody>
+          {TIERS.map((t) => (
+            <tr key={t}>
+              <td>
+                <Stamp tier={t} />
+              </td>
+              <td>
                 {
-                  common: 'what most people think of first',
-                  uncommon: 'a step off the beaten path',
-                  rare: 'hardly anyone gets here',
-                  legendary: 'the deep cuts: Uncommon Knowledge!',
-                }[t]
-              }
-            </span>
-            <b>{TIER_POINTS[t]}</b>
-          </li>
-        ))}
-      </ul>
-      <p className="dim small">
-        Rarity is measured against the other answers to the same question, so Delaware is Legendary among the states, while Ohio is only
-        Uncommon. When a round ends you see every answer and how rare it was.
+                  {
+                    common: 'what most people think of first',
+                    uncommon: 'a step off the beaten path',
+                    rare: 'hardly anyone gets here',
+                    legendary: 'the deep cuts: Uncommon Knowledge',
+                  }[t]
+                }
+              </td>
+              <td className="pts">{TIER_POINTS[t]}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="aside">
+        Rarity is measured against the other answers to the same question, so Delaware is Legendary among the states while Ohio is only
+        Uncommon. When a round ends you see the whole checklist and how rare each answer was.
       </p>
       <h3>The clock</h3>
       <ul>
         <li>Every turn has a timer. A wrong or repeated answer only costs you time, so keep guessing.</li>
-        <li>If time runs out, you lose a life (one of Oddie's feathers). Lose them all and you're out, but your score still counts.</li>
-        <li>Every {LIFE_EVERY} points earns a feather back, up to {MAX_LIVES}.</li>
+        <li>If time runs out, you lose a life: one of Oddie's feathers. Lose them all and you're out, but your score still counts.</li>
+        <li>
+          Every {LIFE_EVERY} points earns a feather back, up to {MAX_LIVES}.
+        </li>
       </ul>
       <h3>Winning</h3>
-      <p>The game ends after the last question, or when everyone is out of feathers. The highest score wins.</p>
+      <p>The game ends after the last round, or when everyone is out of feathers. The highest score wins.</p>
     </div>
   );
 }

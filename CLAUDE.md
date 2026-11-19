@@ -25,11 +25,13 @@ Read README.md first: it explains the rules, how rarity works and the architectu
 - Rarity is relative to each question (cumulative share of commonness). Keep it that way unless the user decides
   otherwise.
 - After any change to the bank, matching, rarity or rules, `npm run sim` must pass.
-- The look is "library at night":
-  - an ink-violet room with a warm lamp and faint shelves
-  - cream letter tiles on walnut shelves, cream paper panels, a library index card for each question
-  - chunky yellow buttons that press down
-  - four rarity colours (slate, green, blue, gold) and a colour for each seat (coral, sky, lime, violet)
+- The look is a field guide, and must stay distinct from Rummy Tiles and Shengji (no chunky tiles, rounded candy
+  panels or press-down buttons):
+  - warm paper with grain and printer's ink; a night edition (dark mode) swaps paper and ink
+  - Fraunces (serif, with its soft and wonky italics) for words, IBM Plex Mono for labels and numbers
+  - hairline rules, ledger rows, dotted leaders, rubber stamps for rarity, choices circled as if by pencil
+  - Oddie drawn as an engraving in the margin, with italic margin notes
+  - four rarity inks (graphite, moss, indigo, gold leaf) and an ink for each seat (vermilion, teal, violet, umber)
   - quiet sounds
 - Check UI changes at phone size (390×844) and desktop size.
 - The privacy policy (`public/privacy.html`) says nothing about players is stored. Any new data collection needs a

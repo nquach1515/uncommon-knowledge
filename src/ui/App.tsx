@@ -109,20 +109,18 @@ function setRoomInUrl(code: string | null) {
 
 function Connecting({ state, detail, onCancel }: { state: string; detail: string; onCancel: () => void }) {
   return (
-    <div className="home">
-      <div className="panel mode-card connecting">
-        {state === 'rejected' || state === 'error' ? (
-          <div className="err">{detail || 'Could not connect'}</div>
-        ) : (
-          <div className="row">
-            <div className="spinner" />
-            <span>{detail || 'Finding the game…'}</span>
-          </div>
-        )}
-        <button className="btn small" onClick={onCancel}>
-          Back
-        </button>
-      </div>
+    <div className="connecting">
+      {state === 'rejected' || state === 'error' ? (
+        <div className="err">{detail || 'Could not connect'}</div>
+      ) : (
+        <div className="row">
+          <div className="spinner" />
+          <span>{detail || 'Finding the game…'}</span>
+        </div>
+      )}
+      <button className="btn small" onClick={onCancel}>
+        ← Back
+      </button>
     </div>
   );
 }

@@ -54,19 +54,22 @@ least two Rare or Legendary answers.
 
 ## Oddie the Owl 🦉
 
-The mascot (`src/ui/Oddie.tsx`) is a knowledge owl who's a little off: mismatched socks (one striped, one
+The mascot (`src/ui/Oddie.tsx`), drawn as a field-guide engraving, is a knowledge owl who's a little off: mismatched socks (one striped, one
 polka-dot), a crooked graduation cap, and one eye always a bit wider than the other.
 
 - **Common:** a slow, bored blink. "Yawn… everyone says that."
 - **Uncommon:** a curious head tilt
 - **Rare:** feathers puff up and eyes go wide
-- **Legendary:** a full 360° head spin with confetti
+- **Legendary:** a full owl head-turn, while the gold stamp comes down
 - **Out of time:** droops while a feather floats away
 
 ## How it works
 
 It's built the same way as [Rummy Tiles](https://github.com/nquach1515/rummy-tiles) and
-[Shengji](https://github.com/nquach1515/shengji), with its own "library at night" look.
+[Shengji](https://github.com/nquach1515/shengji), but looks nothing like them: it's a naturalist's field guide.
+Answers are "sightings" logged in a ledger and stamped with their rarity, a legendary one brings down a gold
+"Uncommon Knowledge" stamp, and each round ends on a birder's checklist. Warm paper and ink by day, a night edition in
+dark mode.
 
 - It's a static site (Vite + React + TypeScript).
 - Multiplayer goes through a small WebSocket relay (`relay/`, a Cloudflare Worker with one Durable Object per game
