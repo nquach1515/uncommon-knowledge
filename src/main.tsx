@@ -1,12 +1,11 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import '@fontsource/pixelify-sans/latin-400.css';
-import '@fontsource/pixelify-sans/latin-500.css';
-import '@fontsource/pixelify-sans/latin-700.css';
-import '@fontsource/silkscreen/latin-400.css';
-import '@fontsource/silkscreen/latin-700.css';
+import '@fontsource/tiny5/latin-400.css';
 import { App } from './ui/App';
+import { installTextures } from './ui/textures';
 import './ui/styles.css';
+
+installTextures();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

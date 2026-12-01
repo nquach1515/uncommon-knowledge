@@ -4,7 +4,7 @@
 /** Invite links (/join/CODE redirects to /?room=CODE): the preview says it's an invitation to a game. */
 function invitePreview(response, code, origin) {
   const set = (content) => ({ element: (e) => e.setAttribute('content', content) });
-  const title = `Join my Uncommon Knowledge game · ${code}`;
+  const title = `Join my Deep Dig game · ${code}`;
   const text = 'Tap to join. Take turns naming answers; the rarer yours, the more it scores. In your browser, no sign-up.';
   return new HTMLRewriter()
     .on('meta[property="og:title"]', set(title))

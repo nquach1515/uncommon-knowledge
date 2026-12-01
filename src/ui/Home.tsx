@@ -8,7 +8,8 @@ import { StartMode } from './App';
 import { Modal, Rules, Seg } from './common';
 import { loadDaily, totalOf } from './Daily';
 import { dayNumber } from '../game/daily';
-import { Oddie } from './Oddie';
+import { OreBlock, PixelIcon } from './icons';
+import { Logo } from './Logo';
 import { reducedMotion } from './util';
 
 function savedName(): string {
@@ -64,26 +65,16 @@ export function Home({ onStart }: { onStart: (mode: StartMode, name: string) => 
     <div className="home">
       <div className="home-inner">
         <section className="titlepage">
-          <motion.div className="eyebrow" {...rise(0.05)}>
-            A trivia game for block builders
-          </motion.div>
-          <motion.h1 className="title" {...rise(0.12)}>
-            Uncommon
-            <br />
-            <em>Knowledge</em>
+          <motion.h1 className="logo" {...rise(0.1)} aria-label="Deep Dig">
+            <Logo />
+            <Splash />
           </motion.h1>
           <motion.p className="subtitle" {...rise(0.2)}>
-            Name mobs, biomes, enchantments and more. The <b>rarer</b> your answer, the more it scores. For one to four players.
+            Block-game trivia. Name mobs, biomes, enchantments and more: the rarer your answer, the more it scores.
           </motion.p>
-          <motion.figure className="plate" {...rise(0.3)}>
-            <Oddie mood="idle" beat={0} size={130} />
-            <figcaption>
-              <span className="plate-no">Oddie the Owl.</span> Knows everything. Socks don't match.
-            </figcaption>
-          </motion.figure>
         </section>
 
-        <motion.section className="contents panel" {...rise(0.35)}>
+        <motion.section className="contents" {...rise(0.3)}>
           <label className="signature">
             <span>Name</span>
             <input value={name} maxLength={16} placeholder="your name" onChange={(e) => setName(e.target.value)} autoComplete="nickname" />
@@ -103,13 +94,13 @@ export function Home({ onStart }: { onStart: (mode: StartMode, name: string) => 
           <ol className="toc">
             <li className="toc-entry featured">
               <button className="toc-line" onClick={() => go({ kind: 'daily' })}>
-                <Block top="#ffe27a" side="#e0a40e" />
+                <span className="toc-n"><OreBlock tier="legendary" size={28} /></span>
                 <span className="toc-title">Daily Dig</span>
                 <span className="leader" />
                 <span className="toc-sub">{digSub}</span>
               </button>
             </li>
-            <TocEntry icon={<Block top="#86cf55" side="#8a5a33" />} title="Singleplayer" sub={solo.bots ? `with ${solo.bots} ${solo.bots === 1 ? 'bot' : 'bots'}` : 'just you'} open={choice === 'solo'} onClick={() => toggle('solo')}>
+            <TocEntry icon={<span className="toc-n"><PixelIcon name="grass" size={26} /></span>} title="Singleplayer" sub={solo.bots ? `with ${solo.bots} ${solo.bots === 1 ? 'bot' : 'bots'}` : 'just you'} open={choice === 'solo'} onClick={() => toggle('solo')}>
               <Field label="Bots">
                 <Seg value={solo.bots} options={[[0, 'none'], [1, '1'], [2, '2'], [3, '3']]} onChange={(bots) => setSoloPref({ bots })} />
               </Field>
@@ -146,7 +137,7 @@ export function Home({ onStart }: { onStart: (mode: StartMode, name: string) => 
             </TocEntry>
             {ONLINE_PLAY ? (
               <>
-                <TocEntry icon={<Block top="#ff6b5e" side="#a3231c" />} title="Host a party" sub="up to four" open={choice === 'host'} onClick={() => toggle('host')}>
+                <TocEntry icon={<span className="toc-n"><PixelIcon name="table" size={26} /></span>} title="Host a party" sub="up to four" open={choice === 'host'} onClick={() => toggle('host')}>
                   <p className="aside">Open a game and send the link. Empty seats can be bots, and you set the rounds and timer before you start.</p>
                   <div className="actions">
                     {saved && (
@@ -159,7 +150,7 @@ export function Home({ onStart }: { onStart: (mode: StartMode, name: string) => 
                     </button>
                   </div>
                 </TocEntry>
-                <TocEntry icon={<Block top="#5fe0d4" side="#137a74" />} title="Join a party" sub="with a code" open={choice === 'join'} onClick={() => toggle('join')}>
+                <TocEntry icon={<span className="toc-n"><PixelIcon name="compass" size={26} /></span>} title="Join a party" sub="with a code" open={choice === 'join'} onClick={() => toggle('join')}>
                   <div className="code-entry">
                     <input
                       className="code-input"
@@ -185,20 +176,22 @@ export function Home({ onStart }: { onStart: (mode: StartMode, name: string) => 
             )}
           </ol>
 
-          <div className="colophon">
-            <button className="link" onClick={() => setRules(true)}>
-              How to play
-            </button>
-            <a className="link" href="privacy.html">
-              Privacy
-            </a>
-            <span>
-              v{__APP_VERSION__} · {__BUILD_SHA__}
-            </span>
-          </div>
-          <p className="disclaimer">Unofficial fan trivia. Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</p>
         </motion.section>
       </div>
+      <footer className="home-foot">
+        <span className="left">
+          <span>
+            Deep Dig {__APP_VERSION__} · {__BUILD_SHA__}
+          </span>
+          <button className="link" onClick={() => setRules(true)}>
+            How to play
+          </button>
+          <a className="link" href="privacy.html">
+            Privacy
+          </a>
+        </span>
+        <span className="disclaimer">Unofficial fan trivia. Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</span>
+      </footer>
       <Modal open={rules} onClose={() => setRules(false)} wide>
         <Rules />
         <div className="modal-actions">
@@ -211,17 +204,29 @@ export function Home({ onStart }: { onStart: (mode: StartMode, name: string) => 
   );
 }
 
-/** A little isometric-ish block for each menu entry. */
-function Block({ top, side }: { top: string; side: string }) {
+const SPLASHES = [
+  'Rarer is better!',
+  'Now with 40 questions!',
+  'Also try the Daily Dig!',
+  'Dig straight down? Never!',
+  '100% unofficial!',
+  'Mind the gravel!',
+  'Ores not included!',
+  'Nether Gold counts!',
+  'Dig deeper!',
+  'Now in 3D!',
+  'Endermen welcome!',
+  'Not just Diamonds!',
+  'Typos forgiven!',
+];
+
+/** The yellow line that bounces at the corner of the title, a new one each visit. */
+function Splash() {
+  const [text] = useState(() => SPLASHES[Math.floor(Math.random() * SPLASHES.length)]);
   return (
-    <svg className="toc-n" viewBox="0 0 8 8" width={26} height={26} shapeRendering="crispEdges" aria-hidden>
-      <rect x="0" y="0" width="8" height="8" fill="#2a2118" />
-      <rect x="1" y="1" width="6" height="2" fill={top} />
-      <rect x="1" y="3" width="6" height="4" fill={side} />
-      <rect x="1" y="1" width="1" height="1" fill="#fff" fillOpacity=".5" />
-      <rect x="5" y="4" width="1" height="1" fill="#000" fillOpacity=".25" />
-      <rect x="2" y="5" width="1" height="1" fill="#000" fillOpacity=".25" />
-    </svg>
+    <span className="splash" aria-hidden>
+      {text}
+    </span>
   );
 }
 

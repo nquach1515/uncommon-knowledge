@@ -7,6 +7,7 @@ import { Home } from './Home';
 import { Lobby } from './Lobby';
 import { Game } from './Game';
 import { Daily } from './Daily';
+import { Backdrop } from './Backdrop';
 
 export type StartMode =
   | { kind: 'daily' }
@@ -105,11 +106,7 @@ export function App() {
 
   return (
     <>
-      <div className="backdrop" aria-hidden>
-        <span className="cloud c1" />
-        <span className="cloud c2" />
-        <span className="cloud c3" />
-      </div>
+      <Backdrop />
       {/* the new screen fades in straight away: waiting on the old one's exit animation could leave it stuck on screen */}
       {/* opacity only: a transform here would make the dialogs inside position against this (page-tall) screen */}
       <motion.div key={key} className={`screen ${locked ? 'fixed' : ''}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3, ease: [0.2, 0.8, 0.2, 1] }}>

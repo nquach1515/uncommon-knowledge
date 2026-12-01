@@ -117,5 +117,5 @@ const SQUARE: Record<Tier | 'miss', string> = { common: '⬜', uncommon: '🟩',
 export function shareText(day: number, results: DailyResult[], url: string): string {
   const score = results.reduce((sum, r) => sum + r.points, 0);
   const row = results.map((r) => SQUARE[r.tier ?? 'miss']).join('');
-  return `Uncommon Knowledge · Daily Dig #${day}\n${row} ${score}/${DAILY_MAX}\n${url}`;
+  return `Deep Dig · Daily Dig #${day}\n${row} ${score}/${DAILY_MAX}\n${url}`;
 }

@@ -1,9 +1,9 @@
 ---
 name: test-locally
-description: Run Uncommon Knowledge and its relay locally and check a change in a real browser (muted Playwright), including online games and reconnects. Use before telling the user a UI, network or game change works.
+description: Run Deep Dig and its relay locally and check a change in a real browser (muted Playwright), including online games and reconnects. Use before telling the user a UI, network or game change works.
 ---
 
-# Test Uncommon Knowledge locally
+# Test Deep Dig locally
 
 ## 1. Start the servers (in the background)
 - Relay: `cd relay && npm install && npx wrangler dev --config wrangler.toml --port 8799`

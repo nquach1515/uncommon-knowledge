@@ -18,7 +18,7 @@ export function Avatar({ seat, you, size, index }: { seat: Pick<SeatView, 'name'
 export const SHARE_INVITES = typeof navigator !== 'undefined' && !!navigator.share && matchMedia('(pointer: coarse)').matches;
 
 export async function shareInvite(code: string, url: string): Promise<'shared' | 'copied' | 'none'> {
-  const data = { title: 'Join my Uncommon Knowledge game', text: `Play block-game trivia with me in Uncommon Knowledge (code ${code})`, url };
+  const data = { title: 'Join my Deep Dig game', text: `Play block-game trivia with me in Deep Dig (code ${code})`, url };
   if (SHARE_INVITES) {
     try {
       await navigator.share(data);
@@ -120,7 +120,7 @@ export function Rules() {
                     common: 'what everyone thinks of first',
                     uncommon: 'a step off the beaten path',
                     rare: 'hardly anyone digs this deep',
-                    legendary: 'the deep cuts: Uncommon Knowledge',
+                    legendary: 'the deepest finds: you struck gold',
                   }[t]
                 }
               </td>

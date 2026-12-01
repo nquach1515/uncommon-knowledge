@@ -4,7 +4,8 @@ import { LIFE_EVERY } from '../game/engine';
 import { Tier, TIER_LABEL, TIER_POINTS, TIERS } from '../game/rarity';
 import { Action, PlayerView, RevealAnswer, SeatView } from '../net/protocol';
 import { Avatar, Hearts, Modal, Rules, Stamp } from './common';
-import { Mood, Oddie } from './Oddie';
+import { Mood, Mascot } from './Mascot';
+import { CategoryIcon, OreBlock } from './icons';
 import * as sound from './sound';
 import { pad, reducedMotion } from './util';
 
@@ -25,7 +26,7 @@ const MISS_TEXT: Record<string, string> = {
   ambiguous: 'be more specific',
 };
 
-/** What Oddie says about the latest answer. */
+/** What Cobble says about the latest answer. */
 function noteFor(view: PlayerView): { text: string; tier?: Tier } | null {
   const ev = view.event;
   if (!ev) return null;
@@ -36,7 +37,7 @@ function noteFor(view: PlayerView): { text: string; tier?: Tier } | null {
     common: `${said}. Everyone's got one of those.`,
     uncommon: `${said}? Nice find.`,
     rare: `Hoo! ${said} is a rare find.`,
-    legendary: `${said}! Truly uncommon knowledge.`,
+    legendary: `${said}! Hardly anyone digs that deep.`,
   };
   return { text: line[ev.tier] + (ev.life ? ' +1 heart!' : ''), tier: ev.tier };
 }
@@ -137,8 +138,13 @@ export function Game({ view, send, onLeave, netState, netDetail }: Props) {
         ) : (
           <section className="entry panel" key={view.qNumber}>
             <motion.div initial={reducedMotion() ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease: [0.2, 0.8, 0.2, 1] }}>
-              <div className="eyebrow">
-                Round {view.qNumber} · {view.category}
+              <div className="q-head">
+                <span className="q-slot slot">
+                  <CategoryIcon category={view.category} size={28} />
+                </span>
+                <div className="eyebrow">
+                  Round {view.qNumber} · {view.category}
+                </div>
               </div>
               <h2 className="prompt">{view.prompt}</h2>
               <div className="meta">
@@ -155,8 +161,8 @@ export function Game({ view, send, onLeave, netState, netDetail }: Props) {
           </section>
         )}
 
-        <aside className="margin-owl">
-          <Oddie mood={view.phase === 'over' ? 'win' : view.phase === 'reveal' ? 'idle' : mood.mood} beat={view.phase === 'over' ? 1 : mood.beat} size={104} />
+        <aside className="margin-mascot">
+          <Mascot mood={view.phase === 'over' ? 'win' : view.phase === 'reveal' ? 'idle' : mood.mood} beat={view.phase === 'over' ? 1 : mood.beat} size={84} />
           <AnimatePresence mode="wait">
             <motion.p
               key={marginNote}
@@ -189,8 +195,9 @@ export function Game({ view, send, onLeave, netState, netDetail }: Props) {
                 BITS.map(([x, y], k) => (
                   <motion.span key={k} className="bit" initial={{ x: 0, y: 0, opacity: 1 }} animate={{ x, y, opacity: 0 }} transition={{ duration: 0.9, ease: 'easeOut' }} />
                 ))}
+              <OreBlock tier="legendary" size={44} />
               <span className="ls-top">Legendary · +{TIER_POINTS.legendary}</span>
-              <span className="ls-main">Uncommon Knowledge!</span>
+              <span className="ls-main">Struck Gold!</span>
               <span className="ls-name">{legend.name}</span>
             </motion.div>
           </motion.div>
@@ -327,9 +334,11 @@ function Ledger({ view }: { view: PlayerView }) {
       {!view.said.length && <div className="ledger-empty">Nothing yet. Be the first.</div>}
       <ol>
         <AnimatePresence initial={false}>
-          {view.said.map((s, k) => (
+          {view.said.map((s) => (
             <motion.li key={s.name} className={`sighting ${s.tier}`} initial={reducedMotion() ? false : { opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.3 }}>
-              <span className="no">{pad(k + 1)}</span>
+              <span className="no">
+                <OreBlock tier={s.tier} size={28} />
+              </span>
               <span className="what">
                 {s.name}
                 <span className={`by s${s.seat % 4}`}>{view.seats[s.seat]?.name}</span>

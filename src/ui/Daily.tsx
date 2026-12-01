@@ -9,7 +9,8 @@ import { checkDaily, DAILY_COUNT, DAILY_MAX, DAILY_SECONDS, dailyQuestion, daily
 import { BANK_BY_ID } from '../game/bank';
 import { TIER_LABEL } from '../game/rarity';
 import { copyText, Modal, Rules, Stamp } from './common';
-import { Mood, Oddie } from './Oddie';
+import { Mood, Mascot } from './Mascot';
+import { CategoryIcon, OreBlock } from './icons';
 import * as sound from './sound';
 import { pad, reducedMotion } from './util';
 
@@ -183,8 +184,13 @@ export function Daily({ onLeave }: { onLeave: () => void }) {
             <>
               <section className="dig-card panel" key={current}>
                 <motion.div initial={reducedMotion() ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>
-                  <div className="eyebrow">
-                    Question {current + 1} of {DAILY_COUNT} · {q.category}
+                  <div className="q-head">
+                    <span className="q-slot slot">
+                      <CategoryIcon category={q.category} size={28} />
+                    </span>
+                    <div className="eyebrow">
+                      Question {current + 1} of {DAILY_COUNT} · {q.category}
+                    </div>
                   </div>
                   <h2 className="prompt">{q.prompt}</h2>
                   <div className="meta">{q.answers.length} answers on the list · one answer only</div>
@@ -201,8 +207,8 @@ export function Daily({ onLeave }: { onLeave: () => void }) {
                   <Result r={run.results[current]} ids={ids} current={current} onNext={next} last={run.results.length >= DAILY_COUNT} />
                 )}
               </section>
-              <aside className="margin-owl">
-                <Oddie mood={mood.mood} beat={mood.beat} size={96} />
+              <aside className="margin-mascot">
+                <Mascot mood={mood.mood} beat={mood.beat} size={80} />
                 <p className={`margin-note ${run.phase === 'result' ? run.results[current]?.tier ?? 'timeout' : ''}`}>
                   {run.phase === 'answer' ? 'One shot. Go for something nobody else will say.' : note(run.results[current], q.answers)}
                 </p>
@@ -243,7 +249,7 @@ function note(r: DailyResult | undefined, answers: { name: string }[]): string {
     common: `${name}. Everyone's got one of those.`,
     uncommon: `${name}? Nice find.`,
     rare: `Hoo! ${name} is a rare find.`,
-    legendary: `${name}! Truly uncommon knowledge.`,
+    legendary: `${name}! Hardly anyone digs that deep.`,
   }[r.tier!];
 }
 
@@ -253,7 +259,11 @@ function Steps({ run }: { run: DailyRun }) {
       {Array.from({ length: DAILY_COUNT }, (_, k) => {
         const r = run.results[k];
         const now = run.phase === 'answer' && k === run.results.length;
-        return <span key={k} className={r ? `done ${r.tier ?? ''}` : now ? 'now' : ''} />;
+        return (
+          <span key={k} className={`step ${now ? 'now' : ''}`}>
+            {r ? <OreBlock tier={r.tier} size={28} /> : <span className="n">{k + 1}</span>}
+          </span>
+        );
       })}
     </div>
   );
@@ -272,7 +282,7 @@ function Intro({ day, onStart }: { day: number; onStart: () => void }) {
         the more it scores, up to {DAILY_MAX}.
       </p>
       <div style={{ display: 'flex', justifyContent: 'center' }}>
-        <Oddie mood="idle" beat={0} size={110} />
+        <Mascot mood="idle" beat={0} size={92} />
       </div>
       <button className="btn primary" onClick={onStart}>
         Start digging →
@@ -411,6 +421,7 @@ function Done({ run, ids, onLeave }: { run: DailyRun; ids: string[]; onLeave: ()
           const q = dailyQuestion(ids[k]);
           return (
             <li key={k}>
+              <OreBlock tier={r.tier} size={30} />
               <span className="q">{q.prompt}</span>
               <span className={`a ${r.index === null ? 'none' : ''}`}>
                 {r.index === null ? 'out of time' : q.answers[r.index].name}
@@ -456,7 +467,9 @@ export function ResultRow({ results }: { results: DailyResult[] }) {
     <div className="daily-row" aria-label={results.map((r) => (r.tier ? TIER_LABEL[r.tier] : 'missed')).join(', ')}>
       <AnimatePresence initial>
         {results.map((r, k) => (
-          <motion.span key={k} className={r.tier ?? ''} initial={reducedMotion() ? false : { scale: 0 }} animate={{ scale: 1 }} transition={{ delay: k * 0.08 }} />
+          <motion.span key={k} initial={reducedMotion() ? false : { scale: 0 }} animate={{ scale: 1 }} transition={{ delay: k * 0.08 }}>
+            <OreBlock tier={r.tier} size={26} />
+          </motion.span>
         ))}
       </AnimatePresence>
     </div>

@@ -1,6 +1,6 @@
-# Uncommon Knowledge
+# Deep Dig
 
-> *Everyone knows that. Do you know this?*
+> *Everyone finds dirt. Dig deeper.*
 
 A trivia game about the blocky world of Minecraft, for 1 to 4 players, online with friends or against bots, where
 **the rarer your answer, the more it scores.** There's also a **Daily Dig**: the same five questions for everyone, every
@@ -49,7 +49,7 @@ their commonness as you go:
 | ⬜ Common | the answers making up the first 50% of all mentions | 10 |
 | 🟩 Uncommon | the next 30% | 25 |
 | 🟦 Rare | the next 15% | 50 |
-| 🟨 Legendary | the last 5%: **UNCOMMON KNOWLEDGE!** | 100 |
+| 🟨 Legendary | the last 5%: **STRUCK GOLD!** | 100 |
 
 So Nether Gold is Legendary among the 11 ores even though more people know it than know the End Barrens biome, and
 every question has a spread of tiers however long its list. With fixed cut-offs, short lists had no rare answers at all
@@ -82,25 +82,32 @@ Add a `q(id, category, prompt, list, filler?)` to `BANK`. Answers are `Name|alia
 itself, that no name is listed twice, that each question has at least two Rare or Legendary answers, and that the Daily
 Dig schedule still works.
 
-## Oddie the Owl 🦉
+## Cobble the Golem 🪨
 
-The mascot (`src/ui/Oddie.tsx`), drawn as pixel art, is a knowledge owl who's a little off: mismatched socks (one
-striped, one polka-dot), a crooked graduation cap, and one eye always a bit wider than the other. He moves in steps,
-like a sprite.
+The mascot (`src/ui/Mascot.tsx`) is an original pixel sprite: a small cobblestone golem, a block of stone with moss on
+top, stone legs, long arms and deep-set glowing eyes (one sits a little higher than the other). The ore specks in his
+stone and the glow in his eyes take the color of each answer's rarity. He moves in steps, like a sprite.
 
 - **Common:** a slow, bored blink. "Everyone's got one of those."
-- **Uncommon:** a curious head tilt
-- **Rare:** puffs up and his eyes go wide
-- **Legendary:** a full owl head-turn and a hop, while the gold "Uncommon Knowledge!" banner drops in
-- **Out of time:** droops while a heart drops away
+- **Uncommon:** a tilt and a hop, emerald glow
+- **Rare:** he swells, diamond glow
+- **Legendary:** spins round and hops, gold glow and sparks, while the "Struck Gold!" banner drops in
+- **Out of time:** cracks and sags while a heart drops away
 
 ## How it works
 
 It's built the same way as [Rummy Tiles](https://github.com/nquach1515/rummy-tiles) and
-[Shengji](https://github.com/nquach1515/shengji), but looks nothing like them: it's an original pixel-art look for a
-block game. A daytime sky over a strip of grass and dirt, sandstone panels with pixel bevels, pixel fonts (Pixelify
-Sans and Silkscreen), rarity badges in four ore colors, and hearts for lives. Night (dark mode) brings out the stars and
-turns the panels to deepslate. Everything is drawn from scratch: no textures, fonts or art from Minecraft itself.
+[Shengji](https://github.com/nquach1515/shengji), but looks nothing like them: it looks like a block game, all drawn
+from scratch (no textures, fonts, logos or art from Minecraft itself).
+
+- Behind the menus a small 3D voxel world slowly turns (`src/ui/world3d.ts`, three.js, loaded on demand): hills, a
+  lake with sandy shores, trees and drifting clouds, blurred like a title-screen backdrop and darker at night.
+- Block textures (stone, dirt, grass, sand, planks, leaves, logs, deepslate, gold and the four ores) are generated from
+  seeded noise at 16×16 in `src/ui/textures.ts` and scaled up with crisp pixels.
+- The title is built from stone blocks with depth (`src/ui/Logo.tsx`), with a bouncing yellow splash line.
+- Gray GUI containers with beveled edges, inventory-style slots, textured stone buttons that light up on hover, item
+  icons for each category (`src/ui/icons.tsx`), ore blocks for rarity, hearts for lives and an experience-style bar
+  for the clock. One crisp bitmap font throughout (Tiny5).
 
 - It's a static site (Vite + React + TypeScript).
 - Multiplayer goes through a small WebSocket relay (`relay/`, a Cloudflare Worker with one Durable Object per game
