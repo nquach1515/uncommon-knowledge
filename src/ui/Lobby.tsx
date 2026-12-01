@@ -24,9 +24,9 @@ export function Lobby({ view, send, onLeave, netState, netDetail }: { view: Play
 
   return (
     <div className="lobby">
-      <div className="lobby-inner">
+      <div className="lobby-inner panel">
         <header className="lobby-head">
-          <div className="eyebrow">Expedition roster</div>
+          <div className="eyebrow">Party</div>
           <div className="code-line">
             <span>Game</span>
             <motion.span
@@ -55,8 +55,8 @@ export function Lobby({ view, send, onLeave, netState, netDetail }: { view: Play
 
         <section className="roster">
           <div className="ledger-head">
-            <span>No.</span>
-            <span>Member</span>
+            <span>#</span>
+            <span>Player</span>
             <span className="r">
               {seated}/4
             </span>
@@ -119,7 +119,7 @@ export function Lobby({ view, send, onLeave, netState, netDetail }: { view: Play
         </section>
 
         <section className="terms">
-          <div className="eyebrow">Terms of the expedition</div>
+          <div className="eyebrow">Game rules</div>
           <div className="field">
             <span className="field-label">Rounds</span>
             <Seg value={s.questions} disabled={!view.isHost} options={QUESTION_OPTIONS.map((n) => [n, String(n)] as [number, string])} onChange={(questions) => send({ type: 'settings', settings: { questions } })} />
@@ -129,19 +129,19 @@ export function Lobby({ view, send, onLeave, netState, netDetail }: { view: Play
             <Seg value={s.seconds} disabled={!view.isHost} options={SECONDS_OPTIONS.map((n) => [n, `${n}s`] as [number, string])} onChange={(seconds) => send({ type: 'settings', settings: { seconds } })} />
           </div>
           <div className="field">
-            <span className="field-label">Bots' wits</span>
+            <span className="field-label">Bot level</span>
             <Seg
               value={s.difficulty}
               disabled={!view.isHost}
               options={[
-                ['easy', 'dim'],
-                ['normal', 'keen'],
-                ['hard', 'brilliant'],
+                ['easy', 'wood'],
+                ['normal', 'iron'],
+                ['hard', 'diamond'],
               ]}
               onChange={(difficulty) => send({ type: 'settings', settings: { difficulty } })}
             />
           </div>
-          <p className="aside">Run out of time and you lose a feather. Wrong guesses only cost time.</p>
+          <p className="aside">Run out of time and you lose a heart. Wrong guesses only cost time.</p>
         </section>
 
         <footer className="lobby-actions">
@@ -150,10 +150,10 @@ export function Lobby({ view, send, onLeave, netState, netDetail }: { view: Play
           </button>
           {view.isHost ? (
             <button className="btn primary" onClick={() => send({ type: 'start' })}>
-              {seated < 2 ? 'Set out alone →' : `Set out, ${seated} of us →`}
+              {seated < 2 ? 'Start solo →' : `Start, ${seated} players →`}
             </button>
           ) : (
-            <span className="aside">Waiting for the host to set out…</span>
+            <span className="aside">Waiting for the host to start…</span>
           )}
           {view.error && <div className="err">{view.error.text}</div>}
         </footer>

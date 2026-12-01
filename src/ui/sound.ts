@@ -1,4 +1,4 @@
-/** Quiet, synthesised sounds: a chime that climbs with rarity, a soft tick as time runs low, a thud when it runs out. */
+/** Quiet, synthesised 8-bit sounds: a chime that climbs with rarity, a soft tick as time runs low, a thud when it runs out. */
 import type { Tier } from '../game/rarity';
 
 let ctx: AudioContext | null = null;
@@ -55,7 +55,7 @@ export function chime(tier: Tier) {
   const a = audio();
   if (!a) return;
   const t = a.currentTime;
-  CHIMES[tier].forEach((f, i) => note(a, f, t + i * 0.09, 0.5, 0.035));
+  CHIMES[tier].forEach((f, i) => note(a, f, t + i * 0.08, 0.22, 0.016, 'square'));
 }
 
 export function tick() {
@@ -82,13 +82,13 @@ export function yourTurn() {
   const a = audio();
   if (!a) return;
   const t = a.currentTime;
-  note(a, 660, t, 0.35, 0.04);
-  note(a, 880, t + 0.12, 0.45, 0.035);
+  note(a, 660, t, 0.15, 0.016, 'square');
+  note(a, 880, t + 0.1, 0.2, 0.014, 'square');
 }
 
 export function fanfare() {
   const a = audio();
   if (!a) return;
   const t = a.currentTime;
-  [523, 659, 784, 1047].forEach((f, i) => note(a, f, t + i * 0.11, 0.5, 0.035));
+  [523, 659, 784, 1047].forEach((f, i) => note(a, f, t + i * 0.1, 0.25, 0.016, 'square'));
 }

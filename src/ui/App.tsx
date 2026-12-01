@@ -6,8 +6,10 @@ import { Settings } from '../net/protocol';
 import { Home } from './Home';
 import { Lobby } from './Lobby';
 import { Game } from './Game';
+import { Daily } from './Daily';
 
 export type StartMode =
+  | { kind: 'daily' }
   | { kind: 'host' }
   | { kind: 'practice'; settings: Settings; bots: number }
   | { kind: 'join'; code: string }
@@ -27,9 +29,12 @@ function useConnection(conn: GameConnection | null) {
 
 export function App() {
   const [conn, setConn] = useState<GameConnection | null>(null);
+  // a shared Daily Dig link (?dig) opens straight into today's dig
+  const [digging, setDigging] = useState(() => new URLSearchParams(location.search).has('dig'));
   const { view, status } = useConnection(conn);
 
   const start = (mode: StartMode, name: string) => {
+    if (mode.kind === 'daily') return setDigging(true);
     const clientId = getClientId();
     let c: GameConnection;
     if (mode.kind === 'join') {
@@ -67,7 +72,17 @@ export function App() {
 
   let screen: JSX.Element;
   let key: string;
-  if (!conn) {
+  if (digging) {
+    key = 'daily';
+    screen = (
+      <Daily
+        onLeave={() => {
+          setDigging(false);
+          clearDigFromUrl();
+        }}
+      />
+    );
+  } else if (!conn) {
     key = 'home';
     screen = <Home onStart={start} />;
   } else if (!view) {
@@ -82,7 +97,7 @@ export function App() {
   }
 
   // the game screen is locked to the window; the others scroll as a page
-  const locked = key === 'game';
+  const locked = key === 'game' || key === 'daily';
   useLayoutEffect(() => {
     document.documentElement.classList.toggle('locked', locked);
     if (!locked) window.scrollTo(0, 0);
@@ -90,7 +105,11 @@ export function App() {
 
   return (
     <>
-      <div className="backdrop" />
+      <div className="backdrop" aria-hidden>
+        <span className="cloud c1" />
+        <span className="cloud c2" />
+        <span className="cloud c3" />
+      </div>
       {/* the new screen fades in straight away: waiting on the old one's exit animation could leave it stuck on screen */}
       {/* opacity only: a transform here would make the dialogs inside position against this (page-tall) screen */}
       <motion.div key={key} className={`screen ${locked ? 'fixed' : ''}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3, ease: [0.2, 0.8, 0.2, 1] }}>
@@ -107,9 +126,15 @@ function setRoomInUrl(code: string | null) {
   window.history.replaceState(null, '', url);
 }
 
+function clearDigFromUrl() {
+  const url = new URL(window.location.href);
+  url.searchParams.delete('dig');
+  window.history.replaceState(null, '', url);
+}
+
 function Connecting({ state, detail, onCancel }: { state: string; detail: string; onCancel: () => void }) {
   return (
-    <div className="connecting">
+    <div className="connecting panel">
       {state === 'rejected' || state === 'error' ? (
         <div className="err">{detail || 'Could not connect'}</div>
       ) : (

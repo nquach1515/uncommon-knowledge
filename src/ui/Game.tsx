@@ -3,10 +3,10 @@ import { FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { LIFE_EVERY } from '../game/engine';
 import { Tier, TIER_LABEL, TIER_POINTS, TIERS } from '../game/rarity';
 import { Action, PlayerView, RevealAnswer, SeatView } from '../net/protocol';
-import { Avatar, Feathers, Modal, Rules, Stamp } from './common';
+import { Avatar, Hearts, Modal, Rules, Stamp } from './common';
 import { Mood, Oddie } from './Oddie';
 import * as sound from './sound';
-import { pad, reducedMotion, roman } from './util';
+import { pad, reducedMotion } from './util';
 
 type Props = {
   view: PlayerView;
@@ -16,26 +16,29 @@ type Props = {
   netDetail: string;
 };
 
+/** where the block bits fly when a legendary lands */
+const BITS = Array.from({ length: 10 }, (_, k) => [Math.cos((k / 10) * Math.PI * 2) * 150, Math.sin((k / 10) * Math.PI * 2) * 110] as [number, number]);
+
 const MISS_TEXT: Record<string, string> = {
-  taken: 'already logged',
-  none: 'not on the checklist',
+  taken: 'already taken',
+  none: 'not on the list',
   ambiguous: 'be more specific',
 };
 
-/** Oddie's note in the margin about the latest sighting. */
+/** What Oddie says about the latest answer. */
 function noteFor(view: PlayerView): { text: string; tier?: Tier } | null {
   const ev = view.event;
   if (!ev) return null;
   const who = view.seats[ev.seat]?.name ?? 'Someone';
-  if (ev.kind === 'timeout') return { text: ev.out ? `Time. ${who} has no feathers left.` : `Time. ${who} loses a feather.` };
+  if (ev.kind === 'timeout') return { text: ev.out ? `Time! ${who} is out of hearts.` : `Time! ${who} loses a heart.` };
   const said = view.eventAnswer ?? 'that';
   const line: Record<Tier, string> = {
-    common: `${said}. Seen it a thousand times.`,
-    uncommon: `${said}? Not bad at all.`,
-    rare: `Hoo. ${said} is a rare sighting.`,
+    common: `${said}. Everyone's got one of those.`,
+    uncommon: `${said}? Nice find.`,
+    rare: `Hoo! ${said} is a rare find.`,
     legendary: `${said}! Truly uncommon knowledge.`,
   };
-  return { text: line[ev.tier] + (ev.life ? ' A feather grows back.' : ''), tier: ev.tier };
+  return { text: line[ev.tier] + (ev.life ? ' +1 heart!' : ''), tier: ev.tier };
 }
 
 export function Game({ view, send, onLeave, netState, netDetail }: Props) {
@@ -91,11 +94,11 @@ export function Game({ view, send, onLeave, netState, netDetail }: Props) {
   const marginNote = fresh
     ? note.text
     : view.phase === 'over'
-      ? 'A fine expedition.'
+      ? 'GG! What a run.'
       : view.phase === 'reveal'
-        ? 'The full checklist. How deep did you go?'
+        ? 'The whole list. How deep did you dig?'
         : myTurn
-          ? 'Your turn. Log something nobody has.'
+          ? 'Your turn. Name something nobody has.'
           : `${turnSeat?.name ?? 'Someone'} is thinking…`;
 
   return (
@@ -105,7 +108,7 @@ export function Game({ view, send, onLeave, netState, netDetail }: Props) {
           ← Leave
         </button>
         <span className="folio">
-          Round {roman(view.qNumber)} <span className="of">of {roman(view.qTotal)}</span>
+          Round {view.qNumber} <span className="of">of {view.qTotal}</span>
         </span>
         <span className="row">
           <button className="btn small ghost icon" aria-label="How to play" onClick={() => setRules(true)}>
@@ -132,14 +135,14 @@ export function Game({ view, send, onLeave, netState, netDetail }: Props) {
         {view.phase === 'over' ? (
           <Report view={view} send={send} onLeave={() => onLeave(false)} />
         ) : (
-          <section className="entry" key={view.qNumber}>
+          <section className="entry panel" key={view.qNumber}>
             <motion.div initial={reducedMotion() ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease: [0.2, 0.8, 0.2, 1] }}>
               <div className="eyebrow">
-                No. {pad(view.qNumber)} · {view.category}
+                Round {view.qNumber} · {view.category}
               </div>
               <h2 className="prompt">{view.prompt}</h2>
               <div className="meta">
-                {view.answerCount} on the checklist
+                {view.answerCount} answers on the list
                 {view.phase === 'playing' && (
                   <>
                     {' · '}
@@ -168,7 +171,7 @@ export function Game({ view, send, onLeave, netState, netDetail }: Props) {
           </AnimatePresence>
         </aside>
 
-        {view.phase !== 'over' && <section className="log">{finished ? <Checklist view={view} send={send} /> : <Ledger view={view} />}</section>}
+        {view.phase !== 'over' && <section className="log panel">{finished ? <Checklist view={view} send={send} /> : <Ledger view={view} />}</section>}
       </div>
 
       {view.phase === 'playing' && <Dock view={view} send={send} myTurn={myTurn} />}
@@ -182,8 +185,12 @@ export function Game({ view, send, onLeave, netState, netDetail }: Props) {
               animate={{ scale: 1, rotate: -7, opacity: 1 }}
               transition={{ type: 'spring', stiffness: 700, damping: 26 }}
             >
-              <span className="ls-top">Legendary · {TIER_POINTS.legendary}</span>
-              <span className="ls-main">Uncommon Knowledge</span>
+              {!reducedMotion() &&
+                BITS.map(([x, y], k) => (
+                  <motion.span key={k} className="bit" initial={{ x: 0, y: 0, opacity: 1 }} animate={{ x, y, opacity: 0 }} transition={{ duration: 0.9, ease: 'easeOut' }} />
+                ))}
+              <span className="ls-top">Legendary · +{TIER_POINTS.legendary}</span>
+              <span className="ls-main">Uncommon Knowledge!</span>
               <span className="ls-name">{legend.name}</span>
             </motion.div>
           </motion.div>
@@ -194,9 +201,9 @@ export function Game({ view, send, onLeave, netState, netDetail }: Props) {
         <h2>Leave the game?</h2>
         <p className="aside">
           {view.isHost && view.online
-            ? "You're the host, so the game pauses for everyone. You can resume it from the title page."
+            ? "You're the host, so the game pauses for everyone. You can resume it from the title screen."
             : view.isHost
-              ? 'You can resume it from the title page.'
+              ? 'You can resume it from the title screen.'
               : 'You can rejoin with the same link while the game is running.'}
         </p>
         <div className="modal-actions">
@@ -212,7 +219,7 @@ export function Game({ view, send, onLeave, netState, netDetail }: Props) {
         <Rules />
         <div className="modal-actions">
           <button className="btn primary" onClick={() => setRules(false)}>
-            Understood
+            Got it
           </button>
         </div>
       </Modal>
@@ -222,7 +229,7 @@ export function Game({ view, send, onLeave, netState, netDetail }: Props) {
 
 function Players({ view, send }: { view: PlayerView; send: (a: Action) => void }) {
   return (
-    <section className="players" aria-label="Players">
+    <section className="players panel" aria-label="Players">
       {view.seats.map((seat, i) => (seat ? <PlayerLine key={i} seat={seat} index={i} view={view} onBotify={() => send({ type: 'botify', seat: i })} /> : null))}
     </section>
   );
@@ -241,11 +248,11 @@ function PlayerLine({ seat, index, view, onBotify }: { seat: SeatView; index: nu
           {seat.name}
           {seat.isBot && <span className="role"> {seat.standIn ? 'sub' : 'bot'}</span>}
         </div>
-        <div className="player-sub">{out ? <span className="role">out</span> : <Feathers lives={seat.lives} />}</div>
+        <div className="player-sub">{out ? <span className="role">out</span> : <Hearts lives={seat.lives} />}</div>
       </div>
       <div className="player-score">
         <AnimatedNumber value={seat.score} />
-        <span className="life-rule" title={`${seat.toLife} points to the next feather`}>
+        <span className="life-rule" title={`${seat.toLife} points to the next heart`}>
           <motion.span animate={{ scaleX: progress }} transition={{ type: 'spring', stiffness: 200, damping: 26 }} />
         </span>
       </div>
@@ -279,7 +286,7 @@ function AnimatedNumber({ value }: { value: number }) {
   return <b className="num">{shown}</b>;
 }
 
-/** The turn clock: a ruled line that burns down, with the seconds in type. Ticks on your own turn. */
+/** The turn clock: a bar that runs down in steps, with the seconds. Ticks on your own turn. */
 function Clock({ view, mine }: { view: PlayerView; mine: boolean }) {
   const deadline = useMemo(() => Date.now() + (view.turnRemainingMs ?? 0), [view.turnRemainingMs, view.turn, view.turnsLeft, view.qNumber]);
   const [now, setNow] = useState(Date.now());
@@ -307,17 +314,17 @@ function Clock({ view, mine }: { view: PlayerView; mine: boolean }) {
   );
 }
 
-/** This round's sightings, numbered in the order they were logged, with struck-out misses below. */
+/** This round's answers, numbered in order, with struck-out misses below. */
 function Ledger({ view }: { view: PlayerView }) {
   const misses = view.misses.slice(-4);
   return (
     <div className="ledger">
       <div className="ledger-head">
-        <span>No.</span>
-        <span>Sighting</span>
+        <span>#</span>
+        <span>Answer</span>
         <span className="r">Rarity</span>
       </div>
-      {!view.said.length && <div className="ledger-empty">Nothing logged yet.</div>}
+      {!view.said.length && <div className="ledger-empty">Nothing yet. Be the first.</div>}
       <ol>
         <AnimatePresence initial={false}>
           {view.said.map((s, k) => (
@@ -395,7 +402,7 @@ function Dock({ view, send, myTurn }: { view: PlayerView; send: (a: Action) => v
     const out = view.you !== null && view.seats[view.you]?.lives === 0;
     return (
       <footer className="dock waiting">
-        {out ? <span>You're out of feathers. Watch the others go deeper.</span> : <span>Waiting on {seat?.name ?? '…'}. Think of a rare one for your turn.</span>}
+        {out ? <span>You're out of hearts. Watch the others dig deeper.</span> : <span>Waiting on {seat?.name ?? '…'}. Think of a rare one for your turn.</span>}
       </footer>
     );
   }
@@ -403,7 +410,7 @@ function Dock({ view, send, myTurn }: { view: PlayerView; send: (a: Action) => v
     <footer className="dock">
       <motion.form key={shake} className="answer-form" onSubmit={submit} animate={shake && !reducedMotion() ? { x: [0, -8, 8, -5, 5, 0] } : undefined} transition={{ duration: 0.35 }}>
         <label className="answer-label" htmlFor="answer">
-          Sighting
+          Answer
         </label>
         <input
           id="answer"
@@ -423,15 +430,15 @@ function Dock({ view, send, myTurn }: { view: PlayerView; send: (a: Action) => v
           enterKeyHint="send"
         />
         <button className="btn primary" type="submit" disabled={!text.trim()}>
-          Log it
+          Mine it
         </button>
       </motion.form>
-      <div className={`dock-note ${note ? 'bad' : ''}`}>{note ? `Struck out: ${note}.` : 'Wrong guesses only cost time.'}</div>
+      <div className={`dock-note ${note ? 'bad' : ''}`}>{note ? `Nope: ${note}.` : 'Wrong guesses only cost time.'}</div>
     </footer>
   );
 }
 
-/** After a round: the whole checklist, rarest first, with a tick and initials by everything that was logged. */
+/** After a round: every answer, rarest first, with a tick and initials by everything that was said. */
 function Checklist({ view, send }: { view: PlayerView; send: (a: Action) => void }) {
   const list = view.reveal ?? [];
   const [nextIn, setNextIn] = useState(view.nextInMs);
@@ -445,10 +452,10 @@ function Checklist({ view, send }: { view: PlayerView; send: (a: Action) => void
   return (
     <motion.div className="checklist" initial={reducedMotion() ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4 }}>
       <div className="checklist-head">
-        <div className="eyebrow">The complete checklist</div>
+        <div className="eyebrow">Every answer</div>
         {view.isHost ? (
           <button className="btn primary" onClick={() => send({ type: 'next' })}>
-            {last ? 'Final report' : 'Next round'} →{nextIn !== null && <span className="countdown">{Math.ceil(nextIn / 1000)}</span>}
+            {last ? 'Results' : 'Next round'} →{nextIn !== null && <span className="countdown">{Math.ceil(nextIn / 1000)}</span>}
           </button>
         ) : (
           <span className="aside">{nextIn !== null ? `Next round in ${Math.ceil(nextIn / 1000)}s` : 'Waiting for the host'}</span>
@@ -461,7 +468,7 @@ function Checklist({ view, send }: { view: PlayerView; send: (a: Action) => void
   );
 }
 
-/** Long tiers (71 legendary elements) show what was logged plus the first few, with the rest a tap away. */
+/** Long tiers (28 legendary biomes) show what was said plus the first few, with the rest a tap away. */
 const SHORT = 18;
 function CheckGroup({ tier, items, view }: { tier: Tier; items: RevealAnswer[]; view: PlayerView }) {
   const [all, setAll] = useState(false);
@@ -506,8 +513,8 @@ function Report({ view, send, onLeave }: { view: PlayerView; send: (a: Action) =
   const solo = order.length === 1;
   const youWon = order[0] === view.you;
   return (
-    <section className="report">
-      <div className="eyebrow">Expedition report</div>
+    <section className="report panel">
+      <div className="eyebrow">Results</div>
       <motion.h2 className="report-title" initial={reducedMotion() ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
         {solo ? (
           <>
@@ -526,15 +533,15 @@ function Report({ view, send, onLeave }: { view: PlayerView; send: (a: Action) =
       <p className="aside">
         {solo
           ? winner?.lives
-            ? `You came home with ${winner.lives} ${winner.lives === 1 ? 'feather' : 'feathers'}.`
-            : 'Out of feathers. Go rarer next time.'
-          : 'Ranked by points, with every sighting by rarity.'}
+            ? `You made it with ${winner.lives} ${winner.lives === 1 ? 'heart' : 'hearts'} left.`
+            : 'Out of hearts. Dig rarer next time.'
+          : 'Ranked by points, with every answer by rarity.'}
       </p>
       <table className="report-table">
         <thead>
           <tr>
             <th />
-            <th>Member</th>
+            <th>Player</th>
             {TIERS.map((t) => (
               <th key={t} className={`t ${t}`} title={TIER_LABEL[t]}>
                 {TIER_LABEL[t].slice(0, 1)}
@@ -548,7 +555,7 @@ function Report({ view, send, onLeave }: { view: PlayerView; send: (a: Action) =
             const seat = view.seats[i]!;
             return (
               <motion.tr key={i} initial={reducedMotion() ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.15 + k * 0.1 }}>
-                <td className="place">{roman(k + 1)}</td>
+                <td className="place">{k + 1}</td>
                 <td>
                   <span className="report-name">
                     <Avatar seat={seat} you={i === view.you} index={i} size={24} />
@@ -568,11 +575,11 @@ function Report({ view, send, onLeave }: { view: PlayerView; send: (a: Action) =
       </table>
       <div className="report-actions">
         <button className="btn ghost" onClick={onLeave}>
-          Title page
+          Title screen
         </button>
         {view.isHost ? (
           <button className="btn primary" onClick={() => send({ type: 'newGame' })}>
-            Another expedition →
+            Play again →
           </button>
         ) : (
           <span className="aside">Waiting for the host…</span>

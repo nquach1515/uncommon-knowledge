@@ -1,10 +1,11 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { ReactNode } from 'react';
+import { DAILY_SECONDS } from '../game/daily';
 import { LIFE_EVERY, MAX_LIVES } from '../game/engine';
 import { Tier, TIER_LABEL, TIER_POINTS, TIERS } from '../game/rarity';
 import { SeatView } from '../net/protocol';
 
-/** A player's mark: their initial in a ring of their seat's ink. */
+/** A player's mark: their initial on a block of their seat's color. */
 export function Avatar({ seat, you, size, index }: { seat: Pick<SeatView, 'name' | 'online'>; you: boolean; size?: number; index: number }) {
   return (
     <span className={`mark s${index % 4} ${you ? 'you' : ''} ${seat.online ? '' : 'offline'}`} style={size ? ({ '--size': `${size}px` } as React.CSSProperties) : undefined}>
@@ -17,7 +18,7 @@ export function Avatar({ seat, you, size, index }: { seat: Pick<SeatView, 'name'
 export const SHARE_INVITES = typeof navigator !== 'undefined' && !!navigator.share && matchMedia('(pointer: coarse)').matches;
 
 export async function shareInvite(code: string, url: string): Promise<'shared' | 'copied' | 'none'> {
-  const data = { title: 'Join my Uncommon Knowledge game', text: `Play Uncommon Knowledge with me (code ${code})`, url };
+  const data = { title: 'Join my Uncommon Knowledge game', text: `Play block-game trivia with me in Uncommon Knowledge (code ${code})`, url };
   if (SHARE_INVITES) {
     try {
       await navigator.share(data);
@@ -57,7 +58,7 @@ export function Modal({ open, onClose, children, wide }: { open: boolean; onClos
   );
 }
 
-/** A row of choices, the chosen one circled in ink. */
+/** A row of choices, like slots; the chosen one is outlined. */
 export function Seg<T extends string | number>({ value, options, onChange, disabled }: { value: T; options: [T, string][]; onChange: (v: T) => void; disabled?: boolean }) {
   return (
     <div className={`choose ${disabled ? 'off' : ''}`}>
@@ -71,22 +72,22 @@ export function Seg<T extends string | number>({ value, options, onChange, disab
   );
 }
 
-/** Lives are Oddie's feathers, drawn as quills. */
-export function Feathers({ lives, max = MAX_LIVES }: { lives: number; max?: number }) {
+/** Lives are pixel hearts. */
+export function Hearts({ lives, max = MAX_LIVES }: { lives: number; max?: number }) {
   return (
-    <span className="feathers" aria-label={`${lives} ${lives === 1 ? 'life' : 'lives'}`}>
+    <span className="hearts" aria-label={`${lives} ${lives === 1 ? 'heart' : 'hearts'}`}>
       {Array.from({ length: Math.max(lives, Math.min(max, 3)) }, (_, i) => (
-        <svg key={i} viewBox="0 0 10 22" className={`quill ${i < lives ? 'on' : 'off'}`} aria-hidden>
-          <path d="M5 1 C9 5 9.5 12 5 18 C0.5 12 1 5 5 1 Z" />
-          <path d="M5 4 L5 21" className="shaft" />
-          <path d="M5 8 l2.4 -2 M5 11 l2.6 -2 M5 8 l-2.4 -2 M5 11 l-2.6 -2 M5 14 l2.2 -1.8 M5 14 l-2.2 -1.8" className="barbs" />
+        <svg key={i} viewBox="0 0 7 6" className={`heart ${i < lives ? 'on' : 'off'}`} shapeRendering="crispEdges" aria-hidden>
+          <path className="edge" d="M1 0h2v1h1v-1h2v1h1v2h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1v-2h1z" />
+          <path className="fill" d="M1 1h2v1h1v-1h2v2h-1v1h-1v1h-1v-1h-1v-1h-1z" />
+          <rect className="shine" x="1" y="1" width="1" height="1" />
         </svg>
       ))}
     </span>
   );
 }
 
-/** A rubber stamp for a rarity tier. */
+/** A badge for a rarity tier, in its ore's color. */
 export function Stamp({ tier, points, big }: { tier: Tier; points?: boolean; big?: boolean }) {
   return (
     <span className={`stamp ${tier} ${big ? 'big' : ''}`}>
@@ -99,11 +100,11 @@ export function Stamp({ tier, points, big }: { tier: Tier; points?: boolean; big
 export function Rules() {
   return (
     <div className="rules">
-      <div className="eyebrow">Notes for the reader</div>
+      <div className="eyebrow">Guide</div>
       <h2>How to play</h2>
       <p>
-        Each round names a subject, like <i>a US state</i>. Players take turns logging a sighting nobody has logged yet. The less common your
-        answer, the more it scores.
+        Every round asks for something from the blocky world, like <b>a mob that never attacks</b>. Players take turns naming one nobody has named yet.
+        The rarer your answer, the more it scores.
       </p>
       <h3>Rarity</h3>
       <table className="rarity-table">
@@ -116,9 +117,9 @@ export function Rules() {
               <td>
                 {
                   {
-                    common: 'what most people think of first',
+                    common: 'what everyone thinks of first',
                     uncommon: 'a step off the beaten path',
-                    rare: 'hardly anyone gets here',
+                    rare: 'hardly anyone digs this deep',
                     legendary: 'the deep cuts: Uncommon Knowledge',
                   }[t]
                 }
@@ -129,19 +130,24 @@ export function Rules() {
         </tbody>
       </table>
       <p className="aside">
-        Rarity is measured against the other answers to the same question, so Delaware is Legendary among the states while Ohio is only
-        Uncommon. When a round ends you see the whole checklist and how rare each answer was.
+        Rarity is measured against the other answers to the same question, so Nether Gold is Legendary among the ores while Diamond is Common.
+        When a round ends you see the whole list and how rare each answer was.
       </p>
       <h3>The clock</h3>
       <ul>
         <li>Every turn has a timer. A wrong or repeated answer only costs you time, so keep guessing.</li>
-        <li>If time runs out, you lose a life: one of Oddie's feathers. Lose them all and you're out, but your score still counts.</li>
+        <li>If time runs out, you lose a heart. Lose them all and you're out, but your score still counts.</li>
         <li>
-          Every {LIFE_EVERY} points earns a feather back, up to {MAX_LIVES}.
+          Every {LIFE_EVERY} points earns a heart back, up to {MAX_LIVES}.
         </li>
       </ul>
       <h3>Winning</h3>
-      <p>The game ends after the last round, or when everyone is out of feathers. The highest score wins.</p>
+      <p>The game ends after the last round, or when everyone is out of hearts. The highest score wins.</p>
+      <h3>The Daily Dig</h3>
+      <p>
+        Everyone gets the same five questions each day. You get one answer per question and {DAILY_SECONDS} seconds for each. Make it a rare one: the best
+        possible score is 500.
+      </p>
     </div>
   );
 }
